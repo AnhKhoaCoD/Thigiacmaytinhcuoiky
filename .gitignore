@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual environment
+venv/
+.env/
+.env
+venv/*
+
+# Flask
+instance/
+.webassets-cache
+
+# Environment variables
+.env
+*.env
+
+# VS Code
+.vscode/
+
+# PyCharm
+.idea/
+
+# Logs
+*.log
+
+# Database
+*.sqlite3
+
+# TensorFlow / Keras / model
+*.h5
+*.hdf5
+*.pb
+*.ckpt
+
+# DeepFace / AI models
+*.pkl
+*.model
+
+# OpenCV / images (nếu không muốn push ảnh)
+*.jpg
+*.png
+*.jpeg
+
+# OS files
+.DS_Store
+Thumbs.db

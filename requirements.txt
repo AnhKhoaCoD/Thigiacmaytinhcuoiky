@@ -1,0 +1,10 @@
+flask==3.0.3
+flask-cors==6.0.2
+python-dotenv==1.0.1
+opencv-python==4.10.0.84
+deepface==0.0.93
+tensorflow==2.15.0
+keras==2.15.0
+numpy==1.26.4
+protobuf==3.20.3
+ml-dtypes==0.2.0

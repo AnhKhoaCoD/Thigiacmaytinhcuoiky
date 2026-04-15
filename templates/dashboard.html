@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — Điểm danh</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #0f1117;
+            color: #e2e8f0;
+            min-height: 100vh
+        }
+
+        header {
+            background: #1a1d2e;
+            border-bottom: 1px solid #2d3748;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+
+        .logo {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1D9E75
+        }
+
+        .logo span {
+            color: #e2e8f0
+        }
+
+        .nav-links {
+            margin-left: auto;
+            display: flex;
+            gap: 8px
+        }
+
+        .nav-links a {
+            color: #a0aec0;
+            font-size: 13px;
+            text-decoration: none;
+            padding: 6px 14px;
+            border: 1px solid #2d3748;
+            border-radius: 6px;
+            transition: .15s
+        }
+
+        .nav-links a:hover {
+            background: #2d3748;
+            color: #e2e8f0
+        }
+
+        .nav-links a.active {
+            background: #1D9E75;
+            border-color: #0F6E56;
+            color: #fff
+        }
+
+        .wrap {
+            padding: 16px;
+            max-width: 1280px;
+            margin: 0 auto
+        }
+
+        .overview {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 16px
+        }
+
+        .ov-card {
+            background: #1a1d2e;
+            border: 1px solid #2d3748;
+            border-radius: 12px;
+            padding: 16px 18px
+        }
+
+        .ov-label {
+            font-size: 12px;
+            color: #718096;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            margin-bottom: 6px
+        }
+
+        .ov-val {
+            font-size: 28px;
+            font-weight: 700
+        }
+
+        .ov-sub {
+            font-size: 12px;
+            color: #718096;
+            margin-top: 4px
+        }
+
+        .green {
+            color: #1D9E75
+        }
+
+        .red {
+            color: #FC8181
+        }
+
+        .amber {
+            color: #F6AD55
+        }
+
+        .blue {
+            color: #63B3ED
+        }
+
+        .grid2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 14px
+        }
+
+        .card {
+            background: #1a1d2e;
+            border: 1px solid #2d3748;
+            border-radius: 12px;
+            overflow: hidden
+        }
+
+        .ch {
+            padding: 11px 16px;
+            border-bottom: 1px solid #2d3748;
+            font-size: 12px;
+            font-weight: 600;
+            color: #a0aec0;
+            text-transform: uppercase;
+            letter-spacing: .06em
+        }
+
+        .chart-wrap {
+            padding: 16px;
+            height: 260px;
+            position: relative
+        }
+
+        .table-wrap {
+            overflow-x: auto
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px
+        }
+
+        th {
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 11px;
+            color: #718096;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            border-bottom: 1px solid #2d3748;
+            font-weight: 600
+        }
+
+        td {
+            padding: 10px 14px;
+            border-bottom: 1px solid #1a1d2e
+        }
+
+        tr:hover td {
+            background: #252836
+        }
+
+        .rank-n {
+            font-size: 20px;
+            font-weight: 700;
+            color: #4a5568;
+            width: 32px;
+            text-align: center
+        }
+
+        .rank-n.top {
+            color: #FC8181
+        }
+
+        .progress {
+            height: 6px;
+            background: #2d3748;
+            border-radius: 3px;
+            margin-top: 4px
+        }
+
+        .progress-bar {
+            height: 100%;
+            border-radius: 3px;
+            background: #1D9E75;
+            transition: width .5s
+        }
+
+        .progress-bar.red {
+            background: #C53030
+        }
+
+        .loading {
+            padding: 40px;
+            text-align: center;
+            color: #4a5568;
+            font-size: 13px
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo">Face<span>Attend</span></div>
+        <div class="nav-links">
+            <a href="/">Điểm danh</a>
+            <a href="/dashboard" class="active">Dashboard</a>
+        </div>
+    </header>
+
+    <div class="wrap">
+        <!-- Overview -->
+        <div class="overview">
+            <div class="ov-card">
+                <div class="ov-label">Tổng sinh viên</div>
+                <div class="ov-val blue" id="ovSV">—</div>
+                <div class="ov-sub">Đã đăng ký</div>
+            </div>
+            <div class="ov-card">
+                <div class="ov-label">Tổng buổi học</div>
+                <div class="ov-val amber" id="ovSessions">—</div>
+                <div class="ov-sub">Đã ghi nhận</div>
+            </div>
+            <div class="ov-card">
+                <div class="ov-label">Lượt có mặt</div>
+                <div class="ov-val green" id="ovPresent">—</div>
+                <div class="ov-sub">Đúng giờ toàn kỳ</div>
+            </div>
+            <div class="ov-card">
+                <div class="ov-label">Tỉ lệ chuyên cần</div>
+                <div class="ov-val" id="ovRate" style="color:#1D9E75">—</div>
+                <div class="ov-sub">Trung bình lớp</div>
+            </div>
+        </div>
+
+        <div class="grid2">
+            <!-- Biểu đồ theo ngày -->
+            <div class="card">
+                <div class="ch">Điểm danh theo ngày</div>
+                <div class="chart-wrap"><canvas id="chartDate"></canvas></div>
+            </div>
+            <!-- Biểu đồ tỉ lệ -->
+            <div class="card">
+                <div class="ch">Tỉ lệ đúng giờ / muộn</div>
+                <div class="chart-wrap" style="display:flex;align-items:center;justify-content:center">
+                    <canvas id="chartPie" style="max-height:220px;max-width:220px"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bảng vắng nhiều -->
+        <div class="card">
+            <div class="ch">Sinh viên vắng nhiều nhất</div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>MSSV</th>
+                            <th>Họ tên</th>
+                            <th>Lớp</th>
+                            <th>Buổi có mặt</th>
+                            <th>Buổi vắng</th>
+                            <th>Tỉ lệ vắng</th>
+                        </tr>
+                    </thead>
+                    <tbody id="absentTable">
+                        <tr>
+                            <td colspan="7" style="text-align:center;color:#4a5568;padding:32px">Đang tải...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let chartDate = null, chartPie = null;
+
+        async function loadStats() {
+            const r = await fetch('/stats'); const d = await r.json();
+            const ov = d.overview;
+            document.getElementById('ovSV').textContent = ov.total_sv;
+            document.getElementById('ovSessions').textContent = ov.total_sessions;
+            document.getElementById('ovPresent').textContent = ov.total_present;
+            document.getElementById('ovRate').textContent = ov.rate + '%';
+
+            // Chart theo ngày
+            const dates = d.by_date.map(x => x.date);
+            const presents = d.by_date.map(x => x.present);
+            const lates = d.by_date.map(x => x.late);
+            const absents = d.by_date.map(x => x.absent);
+
+            if (chartDate) chartDate.destroy();
+            chartDate = new Chart(document.getElementById('chartDate'), {
+                type: 'bar',
+                data: {
+                    labels: dates,
+                    datasets: [
+                        { label: 'Đúng giờ', data: presents, backgroundColor: '#1D9E75', borderRadius: 4 },
+                        { label: 'Muộn', data: lates, backgroundColor: '#D69E2E', borderRadius: 4 },
+                        { label: 'Vắng', data: absents, backgroundColor: '#C53030', borderRadius: 4 },
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#a0aec0', font: { size: 11 } } } },
+                    scales: {
+                        x: { stacked: true, ticks: { color: '#718096', font: { size: 11 } }, grid: { color: '#2d3748' } },
+                        y: { stacked: true, ticks: { color: '#718096', font: { size: 11 } }, grid: { color: '#2d3748' } }
+                    }
+                }
+            });
+
+            // Chart pie
+            const totalP = d.overview.total_present, totalL = d.overview.total_late;
+            if (chartPie) chartPie.destroy();
+            chartPie = new Chart(document.getElementById('chartPie'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Đúng giờ', 'Đi muộn'],
+                    datasets: [{ data: [totalP, totalL], backgroundColor: ['#1D9E75', '#D69E2E'], borderWidth: 0, hoverOffset: 6 }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: true, cutout: '65%',
+                    plugins: { legend: { position: 'bottom', labels: { color: '#a0aec0', font: { size: 12 }, padding: 16 } } }
+                }
+            });
+
+            // Bảng vắng
+            const total_sessions = d.overview.total_sessions || 1;
+            const tbody = document.getElementById('absentTable');
+            tbody.innerHTML = d.absent_rank.length ? d.absent_rank.map((s, i) => {
+                const rate = total_sessions > 0 ? Math.round(s.vang / total_sessions * 100) : 0;
+                return `<tr>
+      <td><span class="rank-n ${i < 3 ? 'top' : ''}">${i + 1}</span></td>
+      <td style="font-family:monospace;color:#a0aec0">${s.mssv}</td>
+      <td style="font-weight:600">${s.ten}</td>
+      <td style="color:#718096">${s.lop || '—'}</td>
+      <td class="green">${s.so_buoi}</td>
+      <td class="red" style="font-weight:600">${s.vang}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="progress" style="flex:1"><div class="progress-bar ${rate > 50 ? 'red' : ''}" style="width:${rate}%"></div></div>
+          <span style="font-size:12px;min-width:36px;color:${rate > 50 ? '#FC8181' : '#a0aec0'}">${rate}%</span>
+        </div>
+      </td>
+    </tr>`
+            }).join('') : '<tr><td colspan="7" style="text-align:center;color:#4a5568;padding:32px">Chưa có dữ liệu</td></tr>';
+        }
+
+        loadStats(); setInterval(loadStats, 15000);
+    </script>
+</body>
+
+</html>

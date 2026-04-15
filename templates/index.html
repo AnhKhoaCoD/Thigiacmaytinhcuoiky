@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hệ Thống Điểm Danh</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      min-height: 100vh
+    }
+
+    header {
+      background: #1a1d2e;
+      border-bottom: 1px solid #2d3748;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px
+    }
+
+    .logo {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1D9E75
+    }
+
+    .logo span {
+      color: #e2e8f0
+    }
+
+    .nav-links {
+      margin-left: auto;
+      display: flex;
+      gap: 8px
+    }
+
+    .nav-links a {
+      color: #a0aec0;
+      font-size: 13px;
+      text-decoration: none;
+      padding: 6px 14px;
+      border: 1px solid #2d3748;
+      border-radius: 6px;
+      transition: .15s
+    }
+
+    .nav-links a:hover {
+      background: #2d3748;
+      color: #e2e8f0
+    }
+
+    .nav-links a.active {
+      background: #1D9E75;
+      border-color: #0F6E56;
+      color: #fff
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #1D9E75;
+      animation: pulse 2s infinite
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 0 rgba(29, 158, 117, .4)
+      }
+
+      50% {
+        box-shadow: 0 0 0 6px rgba(29, 158, 117, 0)
+      }
+    }
+
+    .main {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 14px;
+      padding: 14px;
+      max-width: 1280px;
+      margin: 0 auto
+    }
+
+    .card {
+      background: #1a1d2e;
+      border: 1px solid #2d3748;
+      border-radius: 12px;
+      overflow: hidden
+    }
+
+    .ch {
+      padding: 11px 16px;
+      border-bottom: 1px solid #2d3748;
+      font-size: 12px;
+      font-weight: 600;
+      color: #a0aec0;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      display: flex;
+      align-items: center;
+      gap: 7px
+    }
+
+    .cam-wrap {
+      position: relative;
+      background: #000;
+      aspect-ratio: 4/3
+    }
+
+    #stream {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block
+    }
+
+    .cam-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(0, 0, 0, .7);
+      color: #1D9E75;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-family: monospace
+    }
+
+    .result-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(transparent, rgba(0, 0, 0, .85));
+      padding: 14px 14px 10px;
+      display: none
+    }
+
+    .result-bar.show {
+      display: block
+    }
+
+    .rn {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff
+    }
+
+    .rs {
+      font-size: 12px;
+      color: #9FE1CB;
+      margin-top: 2px
+    }
+
+    .ctrls {
+      padding: 12px 14px;
+      display: flex;
+      gap: 8px
+    }
+
+    .btn {
+      flex: 1;
+      padding: 8px 4px;
+      font-size: 13px;
+      font-weight: 500;
+      border-radius: 8px;
+      border: 1px solid #2d3748;
+      background: #252836;
+      color: #e2e8f0;
+      cursor: pointer;
+      transition: .15s
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #2d3748
+    }
+
+    .btn:disabled {
+      opacity: .4;
+      cursor: not-allowed
+    }
+
+    .btn.primary {
+      background: #1D9E75;
+      border-color: #0F6E56;
+      color: #fff
+    }
+
+    .btn.primary:hover:not(:disabled) {
+      background: #0F6E56
+    }
+
+    .btn.danger {
+      background: #C53030;
+      border-color: #9B2C2C;
+      color: #fff
+    }
+
+    .reg-form {
+      padding: 0 14px 12px
+    }
+
+    .inp {
+      width: 100%;
+      padding: 7px 10px;
+      background: #252836;
+      border: 1px solid #2d3748;
+      border-radius: 8px;
+      color: #e2e8f0;
+      font-size: 13px;
+      margin-bottom: 7px;
+      outline: none
+    }
+
+    .inp:focus {
+      border-color: #1D9E75
+    }
+
+    .inp::placeholder {
+      color: #4a5568
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      padding: 12px 14px;
+      border-bottom: 1px solid #2d3748
+    }
+
+    .stat {
+      background: #252836;
+      border-radius: 8px;
+      padding: 9px 10px;
+      text-align: center
+    }
+
+    .stat-n {
+      font-size: 22px;
+      font-weight: 700
+    }
+
+    .stat-l {
+      font-size: 11px;
+      color: #718096;
+      margin-top: 2px
+    }
+
+    .green {
+      color: #1D9E75
+    }
+
+    .red {
+      color: #FC8181
+    }
+
+    .amber {
+      color: #F6AD55
+    }
+
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid #2d3748
+    }
+
+    .tab {
+      flex: 1;
+      padding: 9px;
+      font-size: 12px;
+      font-weight: 500;
+      text-align: center;
+      cursor: pointer;
+      color: #718096;
+      border-bottom: 2px solid transparent;
+      transition: .15s
+    }
+
+    .tab.active {
+      color: #1D9E75;
+      border-bottom-color: #1D9E75
+    }
+
+    .tab-content {
+      display: none
+    }
+
+    .tab-content.active {
+      display: block
+    }
+
+    .list {
+      overflow-y: auto;
+      max-height: 320px
+    }
+
+    .li {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 14px;
+      border-bottom: 1px solid #1a1d2e;
+      animation: si .25s ease
+    }
+
+    @keyframes si {
+      from {
+        opacity: 0;
+        transform: translateX(5px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    .av {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #0F6E56;
+      color: #9FE1CB;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0
+    }
+
+    .av.late {
+      background: #742A2A;
+      color: #FC8181
+    }
+
+    .av.absent {
+      background: #2D3748;
+      color: #718096
+    }
+
+    .ii {
+      flex: 1;
+      min-width: 0
+    }
+
+    .in {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .im {
+      font-size: 11px;
+      color: #718096;
+      margin-top: 1px
+    }
+
+    .badge {
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600
+    }
+
+    .b-ok {
+      background: #0F6E56;
+      color: #9FE1CB
+    }
+
+    .b-late {
+      background: #742A2A;
+      color: #FC8181
+    }
+
+    .b-abs {
+      background: #2D3748;
+      color: #718096
+    }
+
+    .empty {
+      padding: 32px 14px;
+      text-align: center;
+      color: #4a5568;
+      font-size: 13px
+    }
+
+    .reset-row {
+      padding: 10px 14px;
+      border-top: 1px solid #2d3748
+    }
+
+    #toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1D9E75;
+      color: #fff;
+      padding: 7px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      white-space: nowrap;
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s
+    }
+
+    #toast.err {
+      background: #C53030
+    }
+
+    #toast.show {
+      opacity: 1
+    }
+
+    .sv-form {
+      padding: 12px 14px;
+      border-bottom: 1px solid #2d3748;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 6px;
+      align-items: end
+    }
+
+    .sv-form label {
+      font-size: 11px;
+      color: #718096;
+      display: block;
+      margin-bottom: 3px
+    }
+
+    .sv-list {
+      overflow-y: auto;
+      max-height: 340px
+    }
+
+    .sv-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-bottom: 1px solid #1a1d2e;
+      font-size: 13px
+    }
+
+    .sv-row:hover {
+      background: #252836
+    }
+
+    .sv-col {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .sv-col.mssv {
+      flex: 0 0 90px;
+      color: #a0aec0;
+      font-family: monospace;
+      font-size: 12px
+    }
+
+    .sv-col.lop {
+      flex: 0 0 80px;
+      color: #718096;
+      font-size: 12px
+    }
+
+    .del-btn {
+      background: none;
+      border: none;
+      color: #718096;
+      cursor: pointer;
+      font-size: 16px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      transition: .15s;
+      flex-shrink: 0
+    }
+
+    .del-btn:hover {
+      background: #742A2A;
+      color: #FC8181
+    }
+
+    .export-row {
+      padding: 12px 14px;
+      border-top: 1px solid #2d3748;
+      display: flex;
+      gap: 8px;
+      align-items: center
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="logo">Face<span>Attend</span></div>
+    <div class="dot"></div>
+    <div class="nav-links">
+      <a href="/" class="active">Điểm danh</a>
+      <a href="/dashboard">Dashboard</a>
+    </div>
+  </header>
+  <div id="toast"></div>
+  <div class="main">
+    <!-- LEFT -->
+    <div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="ch">Camera trực tiếp</div>
+        <div class="cam-wrap">
+          <img id="stream" src="/video_feed">
+          <div class="cam-badge">OpenCV · DeepFace</div>
+          <div class="result-bar" id="rb">
+            <div class="rn" id="rn"></div>
+            <div class="rs" id="rs"></div>
+          </div>
+        </div>
+        <div class="ctrls">
+          <button class="btn primary" id="btnScan" onclick="doScan()">Quét khuôn mặt</button>
+          <button class="btn" id="btnAuto" onclick="toggleAuto()">Tự động</button>
+        </div>
+        <div class="reg-form">
+          <input class="inp" id="regName" placeholder="Tên sinh viên để đăng ký khuôn mặt...">
+          <button class="btn" style="width:100%" onclick="registerFace()">Chụp &amp; đăng ký khuôn mặt</button>
+        </div>
+      </div>
+
+      <!-- Quản lý sinh viên -->
+      <div class="card">
+        <div class="ch">Quản lý sinh viên</div>
+        <div class="sv-form">
+          <div><label>MSSV</label><input class="inp" id="svMssv" placeholder="VD: 2001234" style="margin:0"></div>
+          <div><label>Họ và tên</label><input class="inp" id="svTen" placeholder="Nguyễn Văn A" style="margin:0"></div>
+          <div><label>Lớp/Nhóm</label><input class="inp" id="svLop" placeholder="CNTT01" style="margin:0"></div>
+          <button class="btn primary" style="flex:0 0 auto;padding:7px 14px" onclick="addStudent()">Thêm</button>
+        </div>
+        <div class="sv-list" id="svList"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="card">
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-n green" id="cP">0</div>
+          <div class="stat-l">Có mặt</div>
+        </div>
+        <div class="stat">
+          <div class="stat-n red" id="cL">0</div>
+          <div class="stat-l">Muộn</div>
+        </div>
+        <div class="stat">
+          <div class="stat-n amber" id="cT">0</div>
+          <div class="stat-l">Tổng</div>
+        </div>
+      </div>
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('present',this)">Có mặt</div>
+        <div class="tab" onclick="switchTab('absent',this)">Vắng mặt</div>
+      </div>
+      <div class="tab-content active" id="tab-present">
+        <div class="list" id="listArea">
+          <div class="empty">Chưa có dữ liệu</div>
+        </div>
+      </div>
+      <div class="tab-content" id="tab-absent">
+        <div class="list" id="absentArea">
+          <div class="empty">Chưa có dữ liệu</div>
+        </div>
+      </div>
+      <div class="reset-row">
+        <button class="btn danger" style="width:100%" onclick="resetAll()">Xóa danh sách hôm nay</button>
+      </div>
+      <div class="export-row">
+        <input class="inp" id="semesterInp" value="HK1_2024-2025" style="margin:0;flex:1">
+        <button class="btn primary" style="flex:0 0 auto;padding:7px 14px" onclick="exportExcel()">Xuất Excel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let autoMode = false;
+    function ini(n) { const p = n.trim().split(' '); return p.length === 1 ? p[0][0].toUpperCase() : (p[0][0] + p[p.length - 1][0]).toUpperCase() }
+    function toast(msg, err = false) { const t = document.getElementById('toast'); t.textContent = msg; t.className = err ? 'err show' : 'show'; clearTimeout(t._t); t._t = setTimeout(() => t.className = '', 2800) }
+
+    async function doScan() {
+      const btn = document.getElementById('btnScan'); btn.disabled = true; btn.textContent = 'Đang quét...';
+      try {
+        const r = await fetch('/scan', { method: 'POST' }); const d = await r.json();
+        toast(d.message, !d.success);
+        if (d.success) { document.getElementById('rn').textContent = d.name; document.getElementById('rs').textContent = `Độ chính xác: ${d.confidence}%`; document.getElementById('rb').className = 'result-bar show'; refreshList(); }
+      } catch { toast('Lỗi kết nối', true) }
+      finally { btn.disabled = false; btn.textContent = 'Quét khuôn mặt' }
+    }
+
+    async function toggleAuto() {
+      const r = await fetch('/toggle_auto', { method: 'POST' }); const d = await r.json(); autoMode = d.auto;
+      const btn = document.getElementById('btnAuto');
+      if (autoMode) { btn.textContent = 'Dừng auto'; btn.className = 'btn danger'; }
+      else { btn.textContent = 'Tự động'; btn.className = 'btn'; }
+    }
+
+    async function registerFace() {
+      const name = document.getElementById('regName').value.trim();
+      if (!name) { toast('Nhập tên sinh viên', true); return }
+      const r = await fetch('/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) });
+      const d = await r.json(); toast(d.message, !d.success); if (d.success) document.getElementById('regName').value = '';
+    }
+
+    async function refreshList() {
+      const r = await fetch('/attendance_list'); const d = await r.json();
+      document.getElementById('cP').textContent = d.present;
+      document.getElementById('cL').textContent = d.late;
+      document.getElementById('cT').textContent = d.total;
+
+      const area = document.getElementById('listArea');
+      area.innerHTML = d.list.length ? d.list.map(i => {
+        const late = i.status && i.status.includes('Muộn');
+        return `<div class="li"><div class="av ${late ? 'late' : ''}">${ini(i.name || '?')}</div>
+    <div class="ii"><div class="in">${i.name}</div><div class="im">${i.mssv || '—'} · ${i.lop || '—'} · ${i.time}</div></div>
+    <span class="badge ${late ? 'b-late' : 'b-ok'}">${late ? 'Muộn' : 'Đúng giờ'}</span></div>`
+      }).join('') : '<div class="empty">Chưa có điểm danh</div>';
+
+      const abs = document.getElementById('absentArea');
+      abs.innerHTML = (d.absent && d.absent.length) ? d.absent.map(s =>
+        `<div class="li"><div class="av absent">${ini(s.ten)}</div>
+    <div class="ii"><div class="in">${s.ten}</div><div class="im">${s.mssv} · ${s.lop}</div></div>
+    <span class="badge b-abs">Vắng</span></div>`
+      ).join('') : '<div class="empty">Tất cả đã điểm danh</div>';
+    }
+
+    async function resetAll() {
+      if (!confirm('Xóa danh sách hôm nay?')) return;
+      await fetch('/reset', { method: 'POST' }); document.getElementById('rb').className = 'result-bar'; refreshList(); toast('Đã xóa');
+    }
+
+    async function exportExcel() {
+      const semester = document.getElementById('semesterInp').value.trim() || 'HK1_2024-2025';
+      toast('Đang xuất file Excel...');
+      const r = await fetch('/export_excel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ semester }) });
+      const blob = await r.blob(); const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `bao_cao_${semester}.xlsx`; a.click();
+      toast('Xuất Excel thành công!');
+    }
+
+    function switchTab(tab, el) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('tab-' + tab).classList.add('active');
+    }
+
+    async function loadStudents() {
+      const r = await fetch('/students'); const students = await r.json();
+      const el = document.getElementById('svList');
+      el.innerHTML = students.length ? students.map(s =>
+        `<div class="sv-row">
+      <div class="sv-col mssv">${s.mssv}</div>
+      <div class="sv-col">${s.ten}</div>
+      <div class="sv-col lop">${s.lop || '—'}</div>
+      <button class="del-btn" onclick="delStudent('${s.mssv}')">×</button>
+    </div>`
+      ).join('') : '<div class="empty">Chưa có sinh viên nào</div>';
+    }
+
+    async function addStudent() {
+      const mssv = document.getElementById('svMssv').value.trim();
+      const ten = document.getElementById('svTen').value.trim();
+      const lop = document.getElementById('svLop').value.trim();
+      if (!mssv || !ten) { toast('Cần nhập MSSV và tên', true); return }
+      const r = await fetch('/students', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mssv, ten, lop }) });
+      const d = await r.json(); toast(d.message, !d.success);
+      if (d.success) { document.getElementById('svMssv').value = ''; document.getElementById('svTen').value = ''; document.getElementById('svLop').value = ''; loadStudents(); }
+    }
+
+    async function delStudent(mssv) {
+      if (!confirm(`Xóa sinh viên ${mssv}?`)) return;
+      await fetch(`/students/${mssv}`, { method: 'DELETE' }); loadStudents(); toast('Đã xóa sinh viên');
+    }
+
+    refreshList(); loadStudents(); setInterval(refreshList, 4000); setInterval(loadStudents, 10000);
+  </script>
+</body>
+
+</html>
